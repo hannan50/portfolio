@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="g1" cx="78%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#ff6b1a" stop-opacity="0.85"/>
+      <stop offset="35%" stop-color="#ff4d1a" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#080808" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="g2" cx="92%" cy="80%" r="40%">
+      <stop offset="0%" stop-color="#ffb347" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#080808" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="g3" cx="15%" cy="15%" r="45%">
+      <stop offset="0%" stop-color="#1c2a4a" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#080808" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wave1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff6b1a" stop-opacity="0"/>
+      <stop offset="45%" stop-color="#ff8a3d" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#ff6b1a" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="wave2" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="blur40"><feGaussianBlur stdDeviation="40"/></filter>
+    <filter id="blur14"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="blur3"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+
+  <rect width="1600" height="900" fill="#080808"/>
+  <rect width="1600" height="900" fill="url(#g3)"/>
+  <rect width="1600" height="900" fill="url(#g1)"/>
+  <rect width="1600" height="900" fill="url(#g2)"/>
+
+  <!-- glowing orb -->
+  <circle cx="1210" cy="360" r="210" fill="#ff6b1a" opacity="0.35" filter="url(#blur40)"/>
+  <circle cx="1210" cy="360" r="120" fill="#ffb347" opacity="0.4" filter="url(#blur40)"/>
+
+  <!-- liquid metal waves -->
+  <g filter="url(#blur14)" opacity="0.9">
+    <path d="M560 900 C 700 640, 980 560, 1180 610 C 1380 660, 1490 520, 1700 380" fill="none" stroke="url(#wave1)" stroke-width="150" stroke-linecap="round"/>
+    <path d="M760 920 C 900 700, 1120 680, 1300 560 C 1440 468, 1520 400, 1640 250" fill="none" stroke="url(#wave2)" stroke-width="90" stroke-linecap="round"/>
+    <path d="M900 940 C 1040 800, 1200 760, 1400 700 C 1500 670, 1560 620, 1660 540" fill="none" stroke="url(#wave2)" stroke-width="46" stroke-linecap="round"/>
+  </g>
+
+  <!-- fine highlights -->
+  <g filter="url(#blur3)" opacity="0.55" fill="none" stroke-linecap="round">
+    <path d="M840 900 C 960 740, 1130 690, 1280 600 C 1400 528, 1500 430, 1600 300" stroke="#ffd2a8" stroke-width="2"/>
+    <path d="M1040 900 C 1160 800, 1290 770, 1420 690 C 1500 640, 1570 560, 1640 470" stroke="#ffffff" stroke-width="1.2" opacity="0.6"/>
+  </g>
+
+  <!-- particles -->
+  <g fill="#ffb066">
+    <circle cx="980" cy="240" r="2.2" opacity="0.7"/>
+    <circle cx="1100" cy="180" r="1.4" opacity="0.5"/>
+    <circle cx="1340" cy="220" r="1.8" opacity="0.6"/>
+    <circle cx="1450" cy="330" r="2.6" opacity="0.45"/>
+    <circle cx="890" cy="420" r="1.5" opacity="0.5"/>
+    <circle cx="1500" cy="520" r="2" opacity="0.4"/>
+    <circle cx="1260" cy="120" r="1.2" opacity="0.6"/>
+    <circle cx="760" cy="300" r="1.3" opacity="0.35"/>
+    <circle cx="1180" cy="520" r="1.6" opacity="0.5"/>
+  </g>
+
+  <!-- subtle vignette -->
+  <rect width="1600" height="900" fill="url(#g3)" opacity="0.5"/>
+</svg>
