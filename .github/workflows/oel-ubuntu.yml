@@ -44,13 +44,13 @@ jobs:
           sudo apt-get update -qq
           echo "Package lists updated."
           prompt "sudo apt-get install -y docker.io"
-          sudo apt-get install -y docker.io 2>&1 | tail -n 8
+          sudo apt-get install -y docker.io 2>&1 | tail -n 16
           prompt "docker --version"
           docker --version
           prompt "sudo systemctl enable --now docker"
           sudo systemctl enable --now docker 2>&1 | tail -n 2
-          prompt "sudo systemctl status docker --no-pager | head -n 8"
-          sudo systemctl status docker --no-pager | head -n 8
+          prompt "sudo systemctl status docker --no-pager | head -n 6"
+          sudo systemctl status docker --no-pager | head -n 6
           touch /tmp/oel/install.done
           EOS
           chmod +x /tmp/oel/install.sh
@@ -63,7 +63,6 @@ jobs:
           if [ -z "$WID" ]; then echo "xterm window not found"; cat /tmp/oel/xvfb.log; exit 1; fi
           timeout 30 import -display :99 -window root docs/oel-evidence/term-01-install.png
           W=$(xwininfo -id "$WID" | awk '/Width:/{print $2}'); H=$(xwininfo -id "$WID" | awk '/Height:/{print $2}')
-          echo "crop $((W+4))x$((H+4))"
           convert docs/oel-evidence/term-01-install.png -crop "$((W+4))x$((H+4))+0+0" +repage docs/oel-evidence/term-01-install.png
           pkill xterm || true; pkill Xvfb || true
 
@@ -79,7 +78,7 @@ jobs:
           prompt "cd portfolio"
           cd "$GITHUB_WORKSPACE" || exit
           prompt "sudo docker build -t portfolio:latest ."
-          sudo docker build -t portfolio:latest . 2>&1 | tail -n 11
+          sudo docker build -t portfolio:latest . 2>&1 | tail -n 16
           prompt "sudo docker images portfolio"
           sudo docker images portfolio
           touch /tmp/oel/build.done
@@ -110,9 +109,9 @@ jobs:
           sudo docker run -d --name portfolio -p 8080:80 portfolio:latest
           sleep 3
           prompt "sudo docker ps --filter name=portfolio"
-          sudo docker ps --format 'table {{.ID}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}\t{{.Names}}' --filter name=portfolio
-          prompt "curl -s -o /dev/null -w 'HTTP status: %{http_code}\n' http://localhost:8080/"
-          curl -s -o /dev/null -w 'HTTP status: %{http_code}\n' http://localhost:8080/
+          sudo docker ps --format 'table {{.ID}}\t{{.Status}}\t{{.Ports}}\t{{.Names}}' --filter name=portfolio
+          prompt "curl -sI http://localhost:8080/ | head -n 1"
+          curl -sI http://localhost:8080/ | head -n 1
           prompt "curl -s http://localhost:8080/ | grep -o '<title>[^<]*</title>'"
           curl -s http://localhost:8080/ | grep -o '<title>[^<]*</title>'
           touch /tmp/oel/run.done
@@ -141,8 +140,8 @@ jobs:
           clear
           prompt "sudo docker port portfolio"
           sudo docker port portfolio
-          prompt "sudo docker top portfolio -o pid,ppid,user,pcpu,args"
-          sudo docker top portfolio -o pid,ppid,user,pcpu,args
+          prompt "sudo docker top portfolio -o pid,user,args"
+          sudo docker top portfolio -o pid,user,args
           prompt "sudo docker stats --no-stream portfolio"
           sudo docker stats --no-stream --format 'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.MemPerc}}\t{{.PIDs}}' portfolio
           prompt "sudo docker logs portfolio 2>&1 | tail -n 5"
@@ -164,9 +163,17 @@ jobs:
 
       - name: Screenshot the site served by Docker on localhost:8080
         run: |
+          export DISPLAY=:99 LC_ALL=C.UTF-8
+          Xvfb :99 -screen 0 1440x900x24 -ac -noreset > /tmp/oel/xvfb-browser.log 2>&1 &
+          sleep 2
           CHROME=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser)
           echo "Browser: $CHROME"
-          timeout 90 "$CHROME" --headless=new --no-sandbox --disable-gpu --hide-scrollbars --window-size=1440,1000 --virtual-time-budget=8000 --screenshot=docs/oel-evidence/docker-site.png http://localhost:8080/
+          "$CHROME" --no-sandbox --disable-gpu --disable-dev-shm-usage --no-first-run --no-default-browser-check --window-size=1440,900 --window-position=0+0 --user-data-dir=/tmp/oel/chrome-profile http://localhost:8080/ > /tmp/oel/chrome.log 2>&1 &
+          sleep 10
+          xwininfo -root -tree | grep -i -E "chrome|chromium" | head -5 || true
+          timeout 30 import -display :99 -window root docs/oel-evidence/docker-site.png
+          cat /tmp/oel/chrome.log | tail -5 || true
+          pkill -f chrome || true; pkill Xvfb || true
           ls -la docs/oel-evidence
 
       - name: Commit Docker evidence screenshots
