@@ -1,0 +1,108 @@
+name: OEL Ubuntu Lab - Docker and Git
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  docker:
+    name: Docker on Ubuntu
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ubuntu system information
+        run: |
+          lsb_release -a
+          uname -a
+          echo "Runner: $RUNNER_NAME"
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Docker
+        run: |
+          set +e
+          sudo apt-get update
+          sudo apt-get install -y docker.io
+          echo "apt install exit code: $?"
+          set -e
+          sudo systemctl enable --now docker || sudo service docker start
+          docker --version
+          docker info --format 'Server Version: {{.ServerVersion}} | Storage Driver: {{.Driver}}'
+          sudo systemctl status docker --no-pager | head -14 || true
+
+      - name: Build the portfolio image
+        run: |
+          sudo docker build -t portfolio:latest .
+          sudo docker images portfolio
+
+      - name: Run the container
+        run: |
+          sudo docker run -d --name portfolio -p 8080:80 portfolio:latest
+          sleep 3
+          sudo docker ps --filter name=portfolio
+
+      - name: Check the running website
+        run: |
+          curl -s -o /dev/null -w "HTTP status: %{http_code}\n" http://localhost:8080/
+          curl -s http://localhost:8080/ | grep -o "<title>[^<]*</title>" | head -1
+          curl -s http://localhost:8080/ | grep -o "Syed Hannan Shah" | head -1
+
+      - name: Container ports, processes, resources and logs
+        run: |
+          echo "--- docker port ---"
+          sudo docker port portfolio
+          echo "--- docker top ---"
+          sudo docker top portfolio
+          echo "--- docker stats ---"
+          sudo docker stats --no-stream portfolio
+          echo "--- docker logs ---"
+          sudo docker logs portfolio
+
+      - name: Stop and remove the container
+        run: |
+          sudo docker stop portfolio
+          sudo docker rm portfolio
+          sudo docker ps -a
+
+  git:
+    name: Git push from Ubuntu
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ubuntu and Git version
+        run: |
+          lsb_release -a
+          git --version
+
+      - name: Configure Git identity
+        run: |
+          git config --global user.name "Syed Hannan Shah"
+          git config --global user.email "hannanbrandlocus@gmail.com"
+          git config --global init.defaultBranch main
+
+      - name: Clone the repository
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git clone "https://x-access-token:${GITHUB_TOKEN}@github.com/hannan50/portfolio.git" portfolio
+          cd portfolio
+          git remote -v | sed 's/x-access-token:[^@]*@/x-access-token:***@/'
+          git log --oneline -3
+
+      - name: Commit and push a proof file
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd portfolio
+          {
+            echo "This file was committed and pushed from an Ubuntu terminal on GitHub Actions."
+            echo "Date (UTC): $(date -u '+%Y-%m-%d %H:%M:%S')"
+            echo "Runner image: $(lsb_release -ds)"
+            echo "Git version: $(git --version)"
+          } > ubuntu-push-proof.txt
+          git add ubuntu-push-proof.txt
+          git commit -m "Add proof file pushed from Ubuntu terminal"
+          git push origin main
+          git log --oneline -3
+          git status
