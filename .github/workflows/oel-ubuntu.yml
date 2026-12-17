@@ -19,12 +19,22 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb xterm imagemagick x11-utils fonts-dejavu-core
+          export DISPLAY=:99 LC_ALL=C.UTF-8
+          Xvfb :99 -screen 0 1440x900x24 -ac -noreset > /tmp/xvfb-test.log 2>&1 &
+          sleep 2
+          xdpyinfo -display :99 | head -n 3
+          xterm -T "Xterm test" -geometry 80x20+0+0 -e bash -c "echo Xterm works; sleep 2" > /tmp/xterm-test.log 2>&1 &
+          sleep 1
+          xwininfo -root -tree | grep -i xterm || { echo "NO XTERM WINDOW"; cat /tmp/xterm-test.log /tmp/xvfb-test.log; exit 1; }
+          sleep 2
+          pkill xterm || true
+          pkill Xvfb || true
 
       - name: Capture Docker install screenshot on Ubuntu
         run: |
           mkdir -p docs/oel-evidence /tmp/oel
-          export DISPLAY=:99
-          Xvfb :99 -screen 0 1440x900x24 &
+          export DISPLAY=:99 LC_ALL=C.UTF-8
+          Xvfb :99 -screen 0 1440x900x24 -ac -noreset > /tmp/oel/xvfb.log 2>&1 &
           sleep 2
           cat > /tmp/oel/install.sh <<'EOS'
           #!/bin/bash
@@ -44,18 +54,23 @@ jobs:
           touch /tmp/oel/install.done
           EOS
           chmod +x /tmp/oel/install.sh
-          xterm -T "Docker install - Ubuntu" -fa 'DejaVu Sans Mono' -fs 11 -geometry 118x34+0+0 -bg '#0c0c0c' -fg '#e6e6e6' -e bash /tmp/oel/install.sh &
+          xterm -T "Docker install - Ubuntu" -fa 'DejaVu Sans Mono' -fs 11 -geometry 118x34+0+0 -bg '#0c0c0c' -fg '#e6e6e6' -e bash /tmp/oel/install.sh > /tmp/oel/xterm-install.log 2>&1 &
           for i in $(seq 1 150); do [ -f /tmp/oel/install.done ] && break; sleep 1; done
           sleep 1
+          echo "--- xterm log ---"; cat /tmp/oel/xterm-install.log || true
           WID=$(xwininfo -root -tree | grep -i xterm | head -1 | awk '{print $1}')
-          import -display :99 -window "$WID" docs/oel-evidence/term-01-install.png
-          pkill xterm || true
-          sleep 1
+          echo "WID=$WID"
+          if [ -z "$WID" ]; then echo "xterm window not found"; cat /tmp/oel/xvfb.log; exit 1; fi
+          timeout 30 import -display :99 -window root docs/oel-evidence/term-01-install.png
+          W=$(xwininfo -id "$WID" | awk '/Width:/{print $2}'); H=$(xwininfo -id "$WID" | awk '/Height:/{print $2}')
+          echo "crop $((W+4))x$((H+4))"
+          convert docs/oel-evidence/term-01-install.png -crop "$((W+4))x$((H+4))+0+0" +repage docs/oel-evidence/term-01-install.png
+          pkill xterm || true; pkill Xvfb || true
 
       - name: Capture Docker build screenshot on Ubuntu
         run: |
-          export DISPLAY=:99
-          Xvfb :99 -screen 0 1440x900x24 &
+          export DISPLAY=:99 LC_ALL=C.UTF-8
+          Xvfb :99 -screen 0 1440x900x24 -ac -noreset > /tmp/oel/xvfb.log 2>&1 &
           sleep 2
           cat > /tmp/oel/build.sh <<'EOS'
           #!/bin/bash
@@ -70,18 +85,22 @@ jobs:
           touch /tmp/oel/build.done
           EOS
           chmod +x /tmp/oel/build.sh
-          xterm -T "Docker build - Ubuntu" -fa 'DejaVu Sans Mono' -fs 11 -geometry 118x34+0+0 -bg '#0c0c0c' -fg '#e6e6e6' -e bash /tmp/oel/build.sh &
+          xterm -T "Docker build - Ubuntu" -fa 'DejaVu Sans Mono' -fs 11 -geometry 118x34+0+0 -bg '#0c0c0c' -fg '#e6e6e6' -e bash /tmp/oel/build.sh > /tmp/oel/xterm-build.log 2>&1 &
           for i in $(seq 1 180); do [ -f /tmp/oel/build.done ] && break; sleep 1; done
           sleep 1
+          echo "--- xterm log ---"; cat /tmp/oel/xterm-build.log || true
           WID=$(xwininfo -root -tree | grep -i xterm | head -1 | awk '{print $1}')
-          import -display :99 -window "$WID" docs/oel-evidence/term-02-build.png
-          pkill xterm || true
-          sleep 1
+          echo "WID=$WID"
+          if [ -z "$WID" ]; then echo "xterm window not found"; cat /tmp/oel/xvfb.log; exit 1; fi
+          timeout 30 import -display :99 -window root docs/oel-evidence/term-02-build.png
+          W=$(xwininfo -id "$WID" | awk '/Width:/{print $2}'); H=$(xwininfo -id "$WID" | awk '/Height:/{print $2}')
+          convert docs/oel-evidence/term-02-build.png -crop "$((W+4))x$((H+4))+0+0" +repage docs/oel-evidence/term-02-build.png
+          pkill xterm || true; pkill Xvfb || true
 
       - name: Capture Docker run screenshot on Ubuntu
         run: |
-          export DISPLAY=:99
-          Xvfb :99 -screen 0 1440x900x24 &
+          export DISPLAY=:99 LC_ALL=C.UTF-8
+          Xvfb :99 -screen 0 1440x900x24 -ac -noreset > /tmp/oel/xvfb.log 2>&1 &
           sleep 2
           cat > /tmp/oel/run.sh <<'EOS'
           #!/bin/bash
@@ -90,7 +109,7 @@ jobs:
           prompt "sudo docker run -d --name portfolio -p 8080:80 portfolio:latest"
           sudo docker run -d --name portfolio -p 8080:80 portfolio:latest
           sleep 3
-          prompt "sudo docker ps --format 'table {{.ID}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}\t{{.Names}}' --filter name=portfolio"
+          prompt "sudo docker ps --filter name=portfolio"
           sudo docker ps --format 'table {{.ID}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}\t{{.Names}}' --filter name=portfolio
           prompt "curl -s -o /dev/null -w 'HTTP status: %{http_code}\n' http://localhost:8080/"
           curl -s -o /dev/null -w 'HTTP status: %{http_code}\n' http://localhost:8080/
@@ -99,18 +118,22 @@ jobs:
           touch /tmp/oel/run.done
           EOS
           chmod +x /tmp/oel/run.sh
-          xterm -T "Docker run - Ubuntu" -fa 'DejaVu Sans Mono' -fs 11 -geometry 118x34+0+0 -bg '#0c0c0c' -fg '#e6e6e6' -e bash /tmp/oel/run.sh &
+          xterm -T "Docker run - Ubuntu" -fa 'DejaVu Sans Mono' -fs 11 -geometry 118x34+0+0 -bg '#0c0c0c' -fg '#e6e6e6' -e bash /tmp/oel/run.sh > /tmp/oel/xterm-run.log 2>&1 &
           for i in $(seq 1 60); do [ -f /tmp/oel/run.done ] && break; sleep 1; done
           sleep 1
+          echo "--- xterm log ---"; cat /tmp/oel/xterm-run.log || true
           WID=$(xwininfo -root -tree | grep -i xterm | head -1 | awk '{print $1}')
-          import -display :99 -window "$WID" docs/oel-evidence/term-03-run.png
-          pkill xterm || true
-          sleep 1
+          echo "WID=$WID"
+          if [ -z "$WID" ]; then echo "xterm window not found"; exit 1; fi
+          timeout 30 import -display :99 -window root docs/oel-evidence/term-03-run.png
+          W=$(xwininfo -id "$WID" | awk '/Width:/{print $2}'); H=$(xwininfo -id "$WID" | awk '/Height:/{print $2}')
+          convert docs/oel-evidence/term-03-run.png -crop "$((W+4))x$((H+4))+0+0" +repage docs/oel-evidence/term-03-run.png
+          pkill xterm || true; pkill Xvfb || true
 
       - name: Capture container details screenshot on Ubuntu
         run: |
-          export DISPLAY=:99
-          Xvfb :99 -screen 0 1440x900x24 &
+          export DISPLAY=:99 LC_ALL=C.UTF-8
+          Xvfb :99 -screen 0 1440x900x24 -ac -noreset > /tmp/oel/xvfb.log 2>&1 &
           sleep 2
           cat > /tmp/oel/info.sh <<'EOS'
           #!/bin/bash
@@ -120,25 +143,30 @@ jobs:
           sudo docker port portfolio
           prompt "sudo docker top portfolio -o pid,ppid,user,pcpu,args"
           sudo docker top portfolio -o pid,ppid,user,pcpu,args
-          prompt "sudo docker stats --no-stream --format 'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.MemPerc}}\t{{.PIDs}}' portfolio"
+          prompt "sudo docker stats --no-stream portfolio"
           sudo docker stats --no-stream --format 'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.MemPerc}}\t{{.PIDs}}' portfolio
           prompt "sudo docker logs portfolio 2>&1 | tail -n 5"
           sudo docker logs portfolio 2>&1 | tail -n 5
           touch /tmp/oel/info.done
           EOS
           chmod +x /tmp/oel/info.sh
-          xterm -T "Container details - Ubuntu" -fa 'DejaVu Sans Mono' -fs 11 -geometry 118x34+0+0 -bg '#0c0c0c' -fg '#e6e6e6' -e bash /tmp/oel/info.sh &
+          xterm -T "Container details - Ubuntu" -fa 'DejaVu Sans Mono' -fs 11 -geometry 118x34+0+0 -bg '#0c0c0c' -fg '#e6e6e6' -e bash /tmp/oel/info.sh > /tmp/oel/xterm-info.log 2>&1 &
           for i in $(seq 1 60); do [ -f /tmp/oel/info.done ] && break; sleep 1; done
           sleep 1
+          echo "--- xterm log ---"; cat /tmp/oel/xterm-info.log || true
           WID=$(xwininfo -root -tree | grep -i xterm | head -1 | awk '{print $1}')
-          import -display :99 -window "$WID" docs/oel-evidence/term-04-info.png
-          pkill xterm || true
-          sleep 1
+          echo "WID=$WID"
+          if [ -z "$WID" ]; then echo "xterm window not found"; exit 1; fi
+          timeout 30 import -display :99 -window root docs/oel-evidence/term-04-info.png
+          W=$(xwininfo -id "$WID" | awk '/Width:/{print $2}'); H=$(xwininfo -id "$WID" | awk '/Height:/{print $2}')
+          convert docs/oel-evidence/term-04-info.png -crop "$((W+4))x$((H+4))+0+0" +repage docs/oel-evidence/term-04-info.png
+          pkill xterm || true; pkill Xvfb || true
 
       - name: Screenshot the site served by Docker on localhost:8080
         run: |
           CHROME=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser)
-          "$CHROME" --headless=new --no-sandbox --disable-gpu --hide-scrollbars --window-size=1440,1000 --virtual-time-budget=8000 --screenshot=docs/oel-evidence/docker-site.png http://localhost:8080/
+          echo "Browser: $CHROME"
+          timeout 90 "$CHROME" --headless=new --no-sandbox --disable-gpu --hide-scrollbars --window-size=1440,1000 --virtual-time-budget=8000 --screenshot=docs/oel-evidence/docker-site.png http://localhost:8080/
           ls -la docs/oel-evidence
 
       - name: Commit Docker evidence screenshots
@@ -176,8 +204,8 @@ jobs:
       - name: Capture git push terminal screenshot on Ubuntu
         run: |
           mkdir -p docs/oel-evidence
-          export DISPLAY=:99
-          Xvfb :99 -screen 0 1440x900x24 &
+          export DISPLAY=:99 LC_ALL=C.UTF-8
+          Xvfb :99 -screen 0 1440x900x24 -ac -noreset > /tmp/xvfb-git.log 2>&1 &
           sleep 2
           cat > /tmp/git-push.sh <<'EOS'
           #!/bin/bash
@@ -200,13 +228,17 @@ jobs:
           touch /tmp/git-push.done
           EOS
           chmod +x /tmp/git-push.sh
-          xterm -T "Git push - Ubuntu" -fa 'DejaVu Sans Mono' -fs 11 -geometry 118x34+0+0 -bg '#0c0c0c' -fg '#e6e6e6' -e bash /tmp/git-push.sh &
+          xterm -T "Git push - Ubuntu" -fa 'DejaVu Sans Mono' -fs 11 -geometry 118x34+0+0 -bg '#0c0c0c' -fg '#e6e6e6' -e bash /tmp/git-push.sh > /tmp/xterm-git.log 2>&1 &
           for i in $(seq 1 90); do [ -f /tmp/git-push.done ] && break; sleep 1; done
           sleep 1
+          echo "--- xterm log ---"; cat /tmp/xterm-git.log || true
           WID=$(xwininfo -root -tree | grep -i xterm | head -1 | awk '{print $1}')
-          import -display :99 -window "$WID" docs/oel-evidence/term-05-git-push.png
-          pkill xterm || true
-          sleep 1
+          echo "WID=$WID"
+          if [ -z "$WID" ]; then echo "xterm window not found"; cat /tmp/xvfb-git.log; exit 1; fi
+          timeout 30 import -display :99 -window root docs/oel-evidence/term-05-git-push.png
+          W=$(xwininfo -id "$WID" | awk '/Width:/{print $2}'); H=$(xwininfo -id "$WID" | awk '/Height:/{print $2}')
+          convert docs/oel-evidence/term-05-git-push.png -crop "$((W+4))x$((H+4))+0+0" +repage docs/oel-evidence/term-05-git-push.png
+          pkill xterm || true; pkill Xvfb || true
 
       - name: Commit git push screenshot
         env:
