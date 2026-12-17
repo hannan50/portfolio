@@ -77,7 +77,7 @@ jobs:
           prompt() { echo -e "\e[1;32mrunner@ubuntu\e[0m:\e[1;34m~\e[0m\$ $*"; }
           clear
           prompt "cd portfolio"
-          cd "$HOME/portfolio" || exit
+          cd "$GITHUB_WORKSPACE" || exit
           prompt "sudo docker build -t portfolio:latest ."
           sudo docker build -t portfolio:latest . 2>&1 | tail -n 11
           prompt "sudo docker images portfolio"
