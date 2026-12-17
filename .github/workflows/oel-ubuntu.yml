@@ -54,7 +54,7 @@ jobs:
           touch /tmp/oel/install.done
           EOS
           chmod +x /tmp/oel/install.sh
-          xterm -T "Docker install - Ubuntu" -fa 'DejaVu Sans Mono' -fs 11 -geometry 118x34+0+0 -bg '#0c0c0c' -fg '#e6e6e6' -e bash /tmp/oel/install.sh > /tmp/oel/xterm-install.log 2>&1 &
+          xterm -hold -T "Docker install - Ubuntu" -fa 'DejaVu Sans Mono' -fs 11 -geometry 118x34+0+0 -bg '#0c0c0c' -fg '#e6e6e6' -e bash /tmp/oel/install.sh > /tmp/oel/xterm-install.log 2>&1 &
           for i in $(seq 1 150); do [ -f /tmp/oel/install.done ] && break; sleep 1; done
           sleep 1
           echo "--- xterm log ---"; cat /tmp/oel/xterm-install.log || true
@@ -85,7 +85,7 @@ jobs:
           touch /tmp/oel/build.done
           EOS
           chmod +x /tmp/oel/build.sh
-          xterm -T "Docker build - Ubuntu" -fa 'DejaVu Sans Mono' -fs 11 -geometry 118x34+0+0 -bg '#0c0c0c' -fg '#e6e6e6' -e bash /tmp/oel/build.sh > /tmp/oel/xterm-build.log 2>&1 &
+          xterm -hold -T "Docker build - Ubuntu" -fa 'DejaVu Sans Mono' -fs 11 -geometry 118x34+0+0 -bg '#0c0c0c' -fg '#e6e6e6' -e bash /tmp/oel/build.sh > /tmp/oel/xterm-build.log 2>&1 &
           for i in $(seq 1 180); do [ -f /tmp/oel/build.done ] && break; sleep 1; done
           sleep 1
           echo "--- xterm log ---"; cat /tmp/oel/xterm-build.log || true
@@ -118,7 +118,7 @@ jobs:
           touch /tmp/oel/run.done
           EOS
           chmod +x /tmp/oel/run.sh
-          xterm -T "Docker run - Ubuntu" -fa 'DejaVu Sans Mono' -fs 11 -geometry 118x34+0+0 -bg '#0c0c0c' -fg '#e6e6e6' -e bash /tmp/oel/run.sh > /tmp/oel/xterm-run.log 2>&1 &
+          xterm -hold -T "Docker run - Ubuntu" -fa 'DejaVu Sans Mono' -fs 11 -geometry 118x34+0+0 -bg '#0c0c0c' -fg '#e6e6e6' -e bash /tmp/oel/run.sh > /tmp/oel/xterm-run.log 2>&1 &
           for i in $(seq 1 60); do [ -f /tmp/oel/run.done ] && break; sleep 1; done
           sleep 1
           echo "--- xterm log ---"; cat /tmp/oel/xterm-run.log || true
@@ -150,7 +150,7 @@ jobs:
           touch /tmp/oel/info.done
           EOS
           chmod +x /tmp/oel/info.sh
-          xterm -T "Container details - Ubuntu" -fa 'DejaVu Sans Mono' -fs 11 -geometry 118x34+0+0 -bg '#0c0c0c' -fg '#e6e6e6' -e bash /tmp/oel/info.sh > /tmp/oel/xterm-info.log 2>&1 &
+          xterm -hold -T "Container details - Ubuntu" -fa 'DejaVu Sans Mono' -fs 11 -geometry 118x34+0+0 -bg '#0c0c0c' -fg '#e6e6e6' -e bash /tmp/oel/info.sh > /tmp/oel/xterm-info.log 2>&1 &
           for i in $(seq 1 60); do [ -f /tmp/oel/info.done ] && break; sleep 1; done
           sleep 1
           echo "--- xterm log ---"; cat /tmp/oel/xterm-info.log || true
@@ -228,7 +228,7 @@ jobs:
           touch /tmp/git-push.done
           EOS
           chmod +x /tmp/git-push.sh
-          xterm -T "Git push - Ubuntu" -fa 'DejaVu Sans Mono' -fs 11 -geometry 118x34+0+0 -bg '#0c0c0c' -fg '#e6e6e6' -e bash /tmp/git-push.sh > /tmp/xterm-git.log 2>&1 &
+          xterm -hold -T "Git push - Ubuntu" -fa 'DejaVu Sans Mono' -fs 11 -geometry 118x34+0+0 -bg '#0c0c0c' -fg '#e6e6e6' -e bash /tmp/git-push.sh > /tmp/xterm-git.log 2>&1 &
           for i in $(seq 1 90); do [ -f /tmp/git-push.done ] && break; sleep 1; done
           sleep 1
           echo "--- xterm log ---"; cat /tmp/xterm-git.log || true
