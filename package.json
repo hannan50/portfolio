@@ -1,0 +1,23 @@
+{
+  "name": "syed-hannan-shah-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cinematic personal portfolio of Syed Hannan Shah - Frontend Engineer, Web Developer and Project Manager.",
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "gsap": "^3.13.0",
+    "lenis": "^1.3.11",
+    "next": "15.5.4",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "react-icons": "^5.5.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.13",
+    "tailwindcss": "^4.1.13"
+  }
+}
